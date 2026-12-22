@@ -3,10 +3,11 @@ PACKAGE_NAME=properties
 .PHONY: install publish coverage lint lint-html graph docs test-docs tests
 
 install:
-	python setup.py install
+	python -m pip install .
 
 publish:
-	python setup.py sdist upload
+	python -m build
+	python -m twine upload dist/*
 
 docs:
 	cd docs && make html
