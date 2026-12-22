@@ -128,7 +128,7 @@ class Array(Property):
         else:
             shape_info = 'shape {}'.format(' or '.join(
                 '({})'.format(', '.join(
-                    '\*' if s == '*' else str(s) for s in shape                #pylint: disable=anomalous-backslash-in-string
+                    r'\*' if s == '*' else str(s) for s in shape
                 )) for shape in self.shape
             ))
         return '{info} of {type} with {shp}'.format(
