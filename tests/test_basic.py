@@ -14,7 +14,6 @@ import warnings
 
 import numpy as np
 import properties
-import six
 
 
 class TestBasic(unittest.TestCase):
@@ -219,9 +218,7 @@ class TestBasic(unittest.TestCase):
 
 
     def test_propertymetaclass_mixin(self):
-        class MixinBaseClass(six.with_metaclass(
-                properties.base.PropertyMetaclass, object
-        )):
+        class MixinBaseClass(metaclass=properties.base.PropertyMetaclass):
             _defaults = dict()
             _REGISTRY = dict()
 
@@ -457,8 +454,6 @@ class TestBasic(unittest.TestCase):
         strings = StringOpts()
         strings.mystring = str('hi')
         assert isinstance(strings.mystring, str)
-        strings.mystring = u'hi'
-        assert isinstance(strings.mystring, six.text_type)
 
         class StringOpts(properties.HasProperties):
             mystring = properties.String('email', regex=r'.+\@.+\..+')

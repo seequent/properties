@@ -5,7 +5,6 @@ from __future__ import print_function
 from __future__ import unicode_literals
 
 import numpy as np
-from six import integer_types, string_types
 import vectormath as vmath
 
 from .basic import Property, TOL
@@ -84,7 +83,7 @@ class Array(Property):
                                 "(e.g. ('*', 3) for an array of length-3 "
                                 "arrays)".format(val))
             for shp in val:
-                if shp != '*' and not isinstance(shp, integer_types):
+                if shp != '*' and not isinstance(shp, int):
                     raise TypeError("{}: Invalid shape - values "
                                     "must be '*' or int".format(val))
         return value
@@ -262,7 +261,7 @@ class BaseVector(Array):
 
     @length.setter
     def length(self, value):
-        if not isinstance(value, (float, integer_types)):
+        if not isinstance(value, (float, int)):
             raise TypeError('length must be a float')
         if value <= 0.0:
             raise TypeError('length must be positive')
@@ -329,7 +328,7 @@ class Vector3(BaseVector):
         include ZERO, X, Y, Z, -X, -Y, -Z, EAST, WEST, NORTH, SOUTH, UP,
         and DOWN) and scales it to the given length.
         """
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             if value.upper() not in VECTOR_DIRECTIONS:
                 self.error(instance, value)
             value = VECTOR_DIRECTIONS[value.upper()]
@@ -377,7 +376,7 @@ class Vector2(BaseVector):
         include ZERO, X, Y, -X, -Y, EAST, WEST, NORTH, and SOUTH) and
         scales it to the given length.
         """
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             if (
                     value.upper() not in VECTOR_DIRECTIONS or
                     value.upper() in ('Z', '-Z', 'UP', 'DOWN')
@@ -446,7 +445,7 @@ class Vector3Array(BaseVector):
             self.error(instance, value)
         if isinstance(value, (tuple, list)):
             for i, val in enumerate(value):
-                if isinstance(val, string_types):
+                if isinstance(val, str):
                     if val.upper() not in VECTOR_DIRECTIONS:
                         self.error(
                             instance=instance,
@@ -516,7 +515,7 @@ class Vector2Array(BaseVector):
             self.error(instance, value)
         if isinstance(value, (tuple, list)):
             for i, val in enumerate(value):
-                if isinstance(val, string_types):
+                if isinstance(val, str):
                     if (
                             val.upper() not in VECTOR_DIRECTIONS or
                             val.upper() in ('Z', '-Z', 'UP', 'DOWN')

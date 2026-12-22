@@ -4,8 +4,6 @@ from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
 
-import six
-
 from ..base import HasProperties, PropertyMetaclass
 
 
@@ -22,7 +20,7 @@ class SingletonMetaclass(PropertyMetaclass):
         return newinst
 
 
-class Singleton(six.with_metaclass(SingletonMetaclass, HasProperties)):
+class Singleton(HasProperties, metaclass=SingletonMetaclass):
     """Class that only allows one instance for each identifying name
 
     These instances are stored on the :code:`_SINGLETONS` attribute of

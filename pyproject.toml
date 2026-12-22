@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "properties"
-version = "0.6.2"
+version = "0.7.0"
 description = "properties: an organizational aid and wrapper for validation and tab completion of class properties"
 readme = "README.rst"
 license = {text = "MIT"}
@@ -23,9 +23,6 @@ classifiers = [
     "Operating System :: Unix",
     "Operating System :: MacOS",
     "Natural Language :: English",
-]
-dependencies = [
-    "six>=1.7.3",
 ]
 
 [project.optional-dependencies]

@@ -6,8 +6,6 @@ from __future__ import unicode_literals
 
 import uuid
 
-from six import string_types, text_type
-
 from .. import base, basic, handlers, utils
 
 
@@ -24,7 +22,7 @@ class HasUID(base.HasProperties):
 
     uid = basic.String(
         'Unique identifier',
-        default=lambda: text_type(uuid.uuid4()),
+        default=lambda: str(uuid.uuid4()),
     )
 
     def __init__(self, **kwargs):
@@ -220,7 +218,7 @@ class Pointer(base.Instance):
 
     @uid_prop.setter
     def uid_prop(self, value):
-        self._uid_prop = text_type(value)
+        self._uid_prop = str(value)
 
     @property
     def info(self):
@@ -233,7 +231,7 @@ class Pointer(base.Instance):
         instance_value = None
         if value is None:
             self.error(instance, value)
-        elif isinstance(value, string_types):
+        elif isinstance(value, str):
             try:
                 prop = getattr(
                     self.instance_class, '_props', {}
@@ -245,7 +243,7 @@ class Pointer(base.Instance):
                 if self.load and hasattr(self.instance_class, 'load'):
                     instance_value = self.instance_class.load(value)
             except utils.ValidationError as err:
-                self.error(instance, value, extra=text_type(err))
+                self.error(instance, value, extra=str(err))
         else:
             instance_value = value
         if instance_value is not None:
@@ -264,7 +262,7 @@ class Pointer(base.Instance):
             return self.deserializer(value, **kwargs)
         if value is None:
             return None
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             return value
         if issubclass(self.instance_class, base.HasProperties):
             return self.instance_class.deserialize(value, **kwargs)

@@ -6,18 +6,10 @@ from __future__ import unicode_literals
 
 from warnings import warn
 
-from six import PY2
-
 from .base import GENERIC_ERRORS, HasProperties
 from .instance import Instance
 from .. import basic
 from .. import utils
-
-if PY2:
-    from types import ClassType                                                #pylint: disable=no-name-in-module
-    CLASS_TYPES = (type, ClassType)
-else:
-    CLASS_TYPES = (type,)
 
 
 class Union(basic.Property):
@@ -76,7 +68,7 @@ class Union(basic.Property):
             raise TypeError('props must be a list')
         new_props = tuple()
         for prop in value:
-            if (isinstance(prop, CLASS_TYPES) and
+            if (isinstance(prop, type) and
                     issubclass(prop, HasProperties)):
                 prop = Instance('', prop)
             if not isinstance(prop, basic.Property):

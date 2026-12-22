@@ -7,17 +7,9 @@ from __future__ import unicode_literals
 import json
 from warnings import warn
 
-from six import PY2
-
 from .base import GENERIC_ERRORS, HasProperties, equal
 from .. import basic
 from .. import utils
-
-if PY2:
-    from types import ClassType                                                #pylint: disable=no-name-in-module
-    CLASS_TYPES = (type, ClassType)
-else:
-    CLASS_TYPES = (type,)
 
 
 class Instance(basic.Property):
@@ -63,7 +55,7 @@ class Instance(basic.Property):
 
     @instance_class.setter
     def instance_class(self, value):
-        if not isinstance(value, CLASS_TYPES):
+        if not isinstance(value, type):
             raise TypeError('instance_class must be a class')
         self._instance_class = value
 

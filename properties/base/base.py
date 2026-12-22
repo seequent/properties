@@ -7,8 +7,6 @@ from __future__ import unicode_literals
 from collections import OrderedDict
 from warnings import warn
 
-from six import iteritems, itervalues, PY2, string_types, with_metaclass
-
 from .. import basic
 from .. import handlers
 from .. import utils
@@ -42,7 +40,7 @@ def build_from_bases(bases, classdict, attr, attr_dict):
     # Update the items in reverse MRO order; only keep those that are
     # defined on the bases
     for base in all_bases:
-        for key, val in iteritems(getattr(base, attr)):
+        for key, val in getattr(base, attr).items():
             if key in base.__dict__ and key in output_keys:
                 output.update({key: val})
     # Remove all items that were overridden by this class; this is
@@ -258,7 +256,7 @@ class PropertyMetaclass(type):
         object.__setattr__(obj, '_listeners', dict())
 
         # Register the listeners
-        for val in itervalues(obj._prop_observers):
+        for val in obj._prop_observers.values():
             handlers._set_listener(obj, val)
 
         # Set the GettableProperties from defaults - these are only set here
@@ -281,7 +279,7 @@ class PropertyMetaclass(type):
         return obj
 
 
-class HasProperties(with_metaclass(PropertyMetaclass, object)):
+class HasProperties(metaclass=PropertyMetaclass):
     """Base class to enable :ref:`property` behavior
 
     Classes that inherit **HasProperties** need simply to declare the
@@ -349,7 +347,7 @@ class HasProperties(with_metaclass(PropertyMetaclass, object)):
     def _notify(self, change):
         listeners = handlers._get_listeners(self, change)
         for listener in listeners:
-            if isinstance(listener.func, string_types):
+            if isinstance(listener.func, str):
                 getattr(self, listener.func)(change)
             else:
                 listener.func(self, change)
@@ -411,9 +409,9 @@ class HasProperties(with_metaclass(PropertyMetaclass, object)):
         self._validation_error_tuples = []
         self._non_validation_error = None
         try:
-            for val in itervalues(self._class_validators):
+            for val in self._class_validators.values():
                 try:
-                    if isinstance(val.func, string_types):
+                    if isinstance(val.func, str):
                         valid = getattr(self, val.func)()
                     else:
                         valid = val.func(self)
@@ -643,7 +641,7 @@ def equal(value_a, value_b):
             return True
         if value_a.__class__ is not value_b.__class__:
             return False
-        for prop in itervalues(value_a._props):
+        for prop in value_a._props.values():
             prop_a = getattr(value_a, prop.name)
             prop_b = getattr(value_b, prop.name)
             if prop_a is None and prop_b is None:

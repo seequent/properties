@@ -12,8 +12,6 @@ import re
 import uuid
 import warnings
 
-from six import integer_types, string_types, text_type, with_metaclass
-
 from .utils import undefined, ValidationError
 
 TOL = 1e-9
@@ -82,7 +80,7 @@ class ArgumentWrangler(type):
         return instance
 
 
-class GettableProperty(with_metaclass(ArgumentWrangler, object)):              #pylint: disable=too-many-instance-attributes
+class GettableProperty(metaclass=ArgumentWrangler):              #pylint: disable=too-many-instance-attributes
     """Property with immutable value
 
     **GettableProperties** are assigned their default values upon
@@ -127,7 +125,7 @@ class GettableProperty(with_metaclass(ArgumentWrangler, object)):              #
 
     @name.setter
     def name(self, value):
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             raise TypeError('name must be a string')
         self._name = value
 
@@ -138,7 +136,7 @@ class GettableProperty(with_metaclass(ArgumentWrangler, object)):              #
 
     @doc.setter
     def doc(self, value):
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             raise TypeError('doc must be a string')
         self._doc = value
 
@@ -379,7 +377,7 @@ class GettableProperty(with_metaclass(ArgumentWrangler, object)):              #
         if self.__module__.split('.')[0] == 'properties':
             pref = 'properties'
         else:
-            pref = text_type(self.__module__)
+            pref = str(self.__module__)
         return classdoc.format(cls=self.__class__.__name__, pref=pref)
 
     def __call__(self, func):
@@ -485,7 +483,7 @@ class DynamicProperty(GettableProperty):                                       #
 
     @name.setter
     def name(self, value):
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             raise TypeError('name must be a string')
         self.prop.name = value
         self._name = value
@@ -743,7 +741,7 @@ class Boolean(Property):
     @staticmethod
     def from_json(value, **kwargs):
         """Coerces JSON string to boolean"""
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             value = value.upper()
             if value in ('TRUE', 'Y', 'YES', 'ON'):
                 return True
@@ -971,7 +969,7 @@ class String(Property):
 
     @strip.setter
     def strip(self, value):
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             raise TypeError('strip must be the string to strip')
         self._strip = value
 
@@ -1009,7 +1007,7 @@ class String(Property):
 
     @regex.setter
     def regex(self, value):
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             try:
                 value = re.compile(value)
             except (re.error, TypeError):
@@ -1023,7 +1021,7 @@ class String(Property):
     def validate(self, instance, value):
         """Check if value is a string, and strips it and changes case"""
         value_type = type(value)
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             self.error(instance, value)
         if self.regex is not None and self.regex.search(value) is None:        #pylint: disable=no-member
             self.error(instance, value, extra='Regex does not match.')
@@ -1033,7 +1031,7 @@ class String(Property):
         elif self.change_case == 'lower':
             value = value.lower()
         if self.unicode:
-            value = text_type(value)
+            value = str(value)
         else:
             value = value_type(value)
         return value
@@ -1105,10 +1103,10 @@ class StringChoice(Property):
                 value[key] = [val]
         all_items = []
         for key, val in value.items():
-            if not isinstance(key, string_types):
+            if not isinstance(key, str):
                 raise TypeError('choices must be strings')
             for sub_val in val:
-                if not isinstance(sub_val, string_types):
+                if not isinstance(sub_val, str):
                     raise TypeError('choices must be strings')
             all_items += [key] + val
         if self.case_sensitive:
@@ -1153,13 +1151,13 @@ class StringChoice(Property):
         for key, val in value.items():
             if key not in self.choices:
                 raise TypeError('descriptions keys must be valid choices')
-            if not isinstance(val, string_types):
+            if not isinstance(val, str):
                 raise TypeError('descriptions values must be strings')
         self._descriptions = value
 
     def validate(self, instance, value):                                       #pylint: disable=inconsistent-return-statements
         """Check if input is a valid string based on the choices"""
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             self.error(instance, value)
         for key, val in self.choices.items():
             test_value = value if self.case_sensitive else value.upper()
@@ -1185,7 +1183,7 @@ class Color(Property):
 
     def validate(self, instance, value):
         """Check if input is valid color and converts to RGB"""
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             value = COLORS_NAMED.get(value, value)
             if value.upper() == 'RANDOM':
                 value = random.choice(COLORS_20)
@@ -1208,7 +1206,7 @@ class Color(Property):
         if len(value) != 3:
             self.error(instance, value, extra='Color must be length 3')
         for val in value:
-            if not isinstance(val, integer_types) or not 0 <= val <= 255:
+            if not isinstance(val, int) or not 0 <= val <= 255:
                 self.error(instance, value,
                            extra='Color values must be ints 0-255.')
         return tuple(value)
@@ -1239,7 +1237,7 @@ class DateTime(Property):
         """Check if value is a valid datetime object or JSON datetime string"""
         if isinstance(value, datetime.datetime):
             return value
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             self.error(
                 instance=instance,
                 value=value,
@@ -1290,11 +1288,11 @@ class Uuid(GettableProperty):
 
     @staticmethod
     def to_json(value, **kwargs):
-        return text_type(value)
+        return str(value)
 
     @staticmethod
     def from_json(value, **kwargs):
-        return uuid.UUID(text_type(value))
+        return uuid.UUID(str(value))
 
 
 class File(Property):
@@ -1380,7 +1378,7 @@ class File(Property):
 
         If value is a string, it attempts to open it with the given mode.
         """
-        if isinstance(value, string_types) and self.mode is not None:
+        if isinstance(value, str) and self.mode is not None:
             try:
                 value = open(value, self.mode)
             except (IOError, TypeError):
@@ -1455,7 +1453,7 @@ class Renamed(GettableProperty):
 
     @new_name.setter
     def new_name(self, value):
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             raise TypeError('new_name must be name of another property')
         self._new_name = value
 
