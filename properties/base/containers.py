@@ -6,18 +6,10 @@ from __future__ import unicode_literals
 
 from warnings import warn
 
-from six import integer_types, iteritems, PY2
-
 from .base import HasProperties
 from .instance import Instance
 from .. import basic
 from .. import utils
-
-if PY2:
-    from types import ClassType                                                #pylint: disable=no-name-in-module
-    CLASS_TYPES = (type, ClassType)
-else:
-    CLASS_TYPES = (type,)
 
 CONTAINERS = (list, tuple, set)
 try:
@@ -140,7 +132,7 @@ def observable_copy(value, name, instance):
 def validate_prop(value):
     """Validate Property instance for container items"""
     if (
-            isinstance(value, CLASS_TYPES) and
+            isinstance(value, type) and
             issubclass(value, HasProperties)
     ):
         value = Instance('', value)
@@ -209,7 +201,7 @@ class Tuple(basic.Property):
 
     @min_length.setter
     def min_length(self, value):
-        if not isinstance(value, integer_types) or value < 0:
+        if not isinstance(value, int) or value < 0:
             raise TypeError('min_length must be integer >= 0')
         if self.max_length is not None and value > self.max_length:
             raise TypeError('min_length must be <= max_length')
@@ -222,7 +214,7 @@ class Tuple(basic.Property):
 
     @max_length.setter
     def max_length(self, value):
-        if not isinstance(value, integer_types) or value < 0:
+        if not isinstance(value, int) or value < 0:
             raise TypeError('max_length must be integer >= 0')
         if self.min_length is not None and value < self.min_length:
             raise TypeError('max_length must be >= min_length')
@@ -580,7 +572,7 @@ class Dictionary(basic.Property):
                     extra='Cannot coerce to the correct type',
                 )
         out = value.__class__()
-        for key, val in iteritems(value):
+        for key, val in value.items():
             if self.key_prop:
                 try:
                     key = self.key_prop.validate(instance, key)
@@ -607,7 +599,7 @@ class Dictionary(basic.Property):
         if value is None:
             return True
         if self.key_prop or self.value_prop:
-            for key, val in iteritems(value):
+            for key, val in value.items():
                 if self.key_prop:
                     self.key_prop.assert_valid(instance, key)
                 if self.value_prop:
@@ -626,7 +618,7 @@ class Dictionary(basic.Property):
                 self.key_prop.serialize(key, **kwargs),
                 self.value_prop.serialize(val, **kwargs)
             )
-            for key, val in iteritems(value)
+            for key, val in value.items()
         ]
         try:
             serial_dict = {key: val for key, val in serial_tuples}
@@ -647,7 +639,7 @@ class Dictionary(basic.Property):
                 self.key_prop.deserialize(key, **kwargs),
                 self.value_prop.deserialize(val, **kwargs)
             )
-            for key, val in iteritems(value)
+            for key, val in value.items()
         ]
         try:
             output_dict = {key: val for key, val in output_tuples}
@@ -680,6 +672,6 @@ class Dictionary(basic.Property):
                 val.serialize(**kwargs) if isinstance(val, HasProperties)
                 else val
             )
-            for key, val in iteritems(value)
+            for key, val in value.items()
         }
         return serial_dict

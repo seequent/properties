@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "properties"
+version = "0.7.0"
+description = "properties: an organizational aid and wrapper for validation and tab completion of class properties"
+readme = "README.rst"
+license = {text = "MIT"}
+authors = [
+    {name = "Seequent", email = "it@seequent.com"},
+]
+keywords = ["declarative", "properties", "traits"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX",
+    "Operating System :: Unix",
+    "Operating System :: MacOS",
+    "Natural Language :: English",
+]
+
+[project.optional-dependencies]
+math = ["numpy>=1.7", "vectormath>=0.1.4"]
+image = ["pypng"]
+full = ["numpy>=1.7", "vectormath>=0.1.4", "pypng"]
+dev = [
+    "properties[full]",
+    "nose-cov",
+    "pylint",
+    "sphinx",
+    "traitlets",
+]
+
+[project.urls]
+Homepage = "https://github.com/seequent/properties"
+Download = "https://github.com/seequent/properties"
+
+[tool.setuptools.packages.find]
+exclude = ["tests", "tests.*"]

@@ -72,3 +72,5 @@ vmath_ignore/
 *.sublime-project
 *.sublime-workspace
 cover/*
+
+/.idea

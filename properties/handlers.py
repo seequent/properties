@@ -4,8 +4,6 @@ from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
 
-from six import string_types
-
 from .utils import everything
 
 LISTENER_TYPES = {'validate', 'observe_set', 'observe_change'}
@@ -42,9 +40,9 @@ class listeners_disabled(object):                                              #
         if value is None:
             self._disable_type = value
             return
-        if not isinstance(value, (string_types, list, tuple, set)):
+        if not isinstance(value, (str, list, tuple, set)):
             raise TypeError('Invalid listener type: {}'.format(value))
-        if isinstance(value, string_types):
+        if isinstance(value, str):
             value = {value}
         value = set(value)
         for val in value:
@@ -136,7 +134,7 @@ class Observer(object):
         if not isinstance(value, (tuple, list, set)):
             value = [value]
         for val in value:
-            if not isinstance(val, string_types):
+            if not isinstance(val, str):
                 raise TypeError('Observed names must be strings')
         self._names = tuple(value)
 

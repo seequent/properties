@@ -8,8 +8,6 @@ from collections import namedtuple
 from functools import wraps
 from warnings import warn
 
-from six import string_types
-
 def filter_props(has_props_cls, input_dict, include_immutable=True):
     """Split a dictionary based keys that correspond to Properties
 
@@ -147,9 +145,9 @@ class ValidationError(ValueError):
     def __init__(self, message, reason=None, prop=None, instance=None,
                  _error_tuples=None):
         super(ValidationError, self).__init__(message)
-        if reason is not None and not isinstance(reason, string_types):
+        if reason is not None and not isinstance(reason, str):
             raise TypeError('ValidationError reason must be a string')
-        if prop is not None and not isinstance(prop, string_types):
+        if prop is not None and not isinstance(prop, str):
             raise TypeError('ValidationError prop must be a string')
         if instance is not None and not hasattr(instance, '_error_hook'):
             raise TypeError('ValidationError instance must be a '

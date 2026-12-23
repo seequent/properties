@@ -1,5 +1,0 @@
-nose-cov
-pylint
-sphinx
-traitlets
--r requirements.txt

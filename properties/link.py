@@ -4,8 +4,6 @@ from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
 
-from six import string_types
-
 from .base import HasProperties
 from .handlers import observer
 
@@ -130,7 +128,7 @@ class directional_link(object):                                                #
             raise ValueError('Only {} instances may be linked'.format(
                 ', '.join([link_cls.__name__ for link_cls in LINK_OBSERVERS])
             ))
-        if not isinstance(item[1], string_types):
+        if not isinstance(item[1], str):
             raise ValueError('Properties must be specified as string names')
         if not hasattr(item[0], item[1]):
             raise ValueError('Invalid property {} for {} instance'.format(

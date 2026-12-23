@@ -8,7 +8,6 @@ import base64
 from io import BytesIO
 
 import png
-from six import string_types
 
 from .basic import File
 
@@ -46,7 +45,7 @@ class ImagePNG(File):
 
     @filename.setter
     def filename(self, value):
-        if not isinstance(value, string_types):
+        if not isinstance(value, str):
             raise TypeError('Filename must be a string')
         self._filename = value
 

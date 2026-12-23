@@ -4,7 +4,7 @@ from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
 
-from six.moves.urllib.parse import ParseResult, urlparse                       #pylint: disable=import-error
+import urllib.parse
 
 from .. import basic
 
@@ -46,10 +46,10 @@ class URL(basic.String):
     def validate(self, instance, value):
         """Check if input is valid URL"""
         value = super(URL, self).validate(instance, value)
-        parsed_url = urlparse(value)
+        parsed_url = urllib.parse.urlparse(value)
         if not parsed_url.scheme or not parsed_url.netloc:
             self.error(instance, value, extra='URL needs scheme and netloc.')
-        parse_result = ParseResult(
+        parse_result = urllib.parse.ParseResult(
             scheme=parsed_url.scheme,
             netloc=parsed_url.netloc,
             path=parsed_url.path,
